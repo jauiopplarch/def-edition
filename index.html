@@ -640,7 +640,7 @@
 
         /* Stickers/décos déplaçables uniquement sur le profil de l'utilisateur */
         .profile-draggable-sticker {
-            position: fixed;
+            position: absolute;
             width: 64px;
             height: 64px;
             object-fit: contain;
@@ -826,6 +826,23 @@
             align-items: center;
             justify-content: center;
         }
+#page-profil {
+    position: relative;
+}
+
+#profile-stickers-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1500;
+}
+
+#profile-stickers-layer .profile-sticker-wrapper {
+    pointer-events: auto;
+}
     </style>
 </head>
 <body>
@@ -834,7 +851,6 @@
         <span class="close-video-btn" onclick="closeVideoFullscreen()">✖</span>
     </div>
 
-    <div id="profile-stickers-layer"></div>
 
     <!-- PAGE 1 : CONNEXION -->
     <div id="page-connexion" class="page active">
@@ -937,6 +953,7 @@
 
     <!-- ONGLET 4 : MOI (PROFIL) -->
     <div id="page-profil" class="page">
+    <div id="profile-stickers-layer"></div>
         <div class="card">
             <div class="banner-container" id="banner-box">
                 <img id="profil-banner-img" src="https://i.pinimg.com/736x/8d/e2/2e/8de22e28372652155d3b64c185e33433.jpg" alt="Bannière">
@@ -2186,11 +2203,12 @@
                     });
 
                     const onPointerMove = (e) => {
-                        if (!mode || !profilStickersCourants[idx]) return;
 
+                        if (!mode || !profilStickersCourants[idx]) return;
+                    const pageProfil = document.getElementById("page-profil");
                         if (mode === "move") {
-                            const maxX = Math.max(0, window.innerWidth - wrapper.offsetWidth);
-                            const maxY = Math.max(0, window.innerHeight - wrapper.offsetHeight);
+                            const maxX = Math.max(0, pageProfil.clientWidth - wrapper.offsetWidth);
+                            const maxY = Math.max(0, pageProfil.clientHeight - wrapper.offsetHeight);
                             const nextX = Math.min(maxX, Math.max(0, startLeft + (e.clientX - startX)));
                             const nextY = Math.min(maxY, Math.max(0, startTop + (e.clientY - startY)));
                             wrapper.style.left = nextX + "px";

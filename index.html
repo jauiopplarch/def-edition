@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jayGram - Application Complète</title>
+
+    <link rel="icon" type="image/jpg" href="https://i.pinimg.com/736x/af/a3/24/afa324ff15091f93624bb470d60a592.jpg">
+    <link rel="apple-touch-icon" href="https://i.pinimg.com/736x/af/a3/24/afa324ff15091f93624bb470d60a592.jpg">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="jayGram">
+
+    <style>
+        :root {
+            --rose-vif: #ff1493;
+            --rose-doux: #ffdae9;
+            --rose-clair: #fff5f8;
+            --rose-carte: rgba(255, 255, 255, 0.9);
+            --texte-sombre: #4a2c38;
+            --texte-gris: #7a5c61;
+            --bordure-rose: rgba(255, 20, 147, 0.28);
+            --ombre-rose: 0 10px 28px rgba(255, 20, 147, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--rose-clair);
+            color: var(--texte-sombre);
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow-x: hidden;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 12px 105px 12px;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* --- PAGE CONNEXION --- */
+        #page-connexion {
+            background-image: url('https://i.pinimg.com/1200x/6c/53/cc/6c53cc2d0cae695a374020fd13872078.jpg');
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--rose-carte);
+            backdrop-filter: blur(8px);
+            padding: 22px;
+            border-radius: 26px;
+            border: 2px solid var(--bordure-rose);
+            box-shadow: var(--ombre-rose);
+            width: 100%;
+            max-width: 400px;
+            margin: 10px 0;
+            text-align: center;
+            position: relative;
+        }
+
+        #page-connexion .login-box {
+            background-image: url('https://i.pinimg.com/736x/73/71/eb/7371ebd3c654817e361883e9695a97d9.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 4px solid var(--rose-vif);
+            border-radius: 18px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        .login-title {
+            margin: 0 0 14px 0;
+            color: var(--rose-vif);
+            font-size: 22px;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 0 #ffffff, -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff;
+        }
+
+        .login-label {
+            display: block;
+            color: var(--rose-vif);
+            font-size: 11px;
+            font-weight: 800;
+            margin: 6px 0 4px 0;
+            text-shadow: 1px 1px 0 #ffffff;
+        }
+
+        .file-picker-box {
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px dashed var(--rose-vif);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 10px;
+        }
+
+        .file-picker-box input[type="file"] {
+            width: 100%;
+            font-size: 11px;
+            color: var(--texte-sombre);
+        }
+
+        .btn-valider {
+            width: 100%;
+            border: 3px solid var(--rose-vif);
+            color: var(--rose-vif);
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 13px;
+            cursor: pointer;
+            border-radius: 12px;
+            background: linear-gradient(
+                to bottom,
+                #ffffff 0%,
+                #ffffff 25%,
+                #ffe6f1 25%,
+                #ffe6f1 50%,
+                #ffc2dc 50%,
+                #ffc2dc 75%,
+                #ff8ec2 75%,
+                #ff8ec2 100%
+            );
+            box-shadow: 0 4px 0 var(--rose-vif);
+            margin-top: 8px;
+            transition: transform 0.1s ease;
+        }
+
+        .btn-valider:active {
+            transform: translateY(2px);
+        }
+
+        #profile-pic-preview {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--rose-vif);
+            margin: 0 auto 10px auto;
+            display: none;
+            background: #ffffff;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 11px 13px;
+            margin: 7px 0;
+            border: 1.5px solid #f7bfd8;
+            border-radius: 14px;
+            color: var(--texte-sombre);
+            background: #fffcfd;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--rose-vif);
+        }
+
+        /* --- BARRE DU BAS (4 ONGLETS) --- */
+        .navbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 76px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border-top: 2px solid var(--bordure-rose);
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            padding: 0 6px;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .nav-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--rose-vif);
+            background: #fff;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            color: var(--rose-vif);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: -2px;
+            right: 4px;
+            background-color: #ff3b5c;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+            display: none;
+            z-index: 1002;
+        }
+
+        .contact-badge {
+            background-color: #ff3b5c;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 999px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+
+        /* --- FEED & POSTS --- */
+        #feed, #profil-feed {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .post {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid var(--bordure-rose);
+            border-radius: 22px;
+            padding: 15px;
+            margin: 12px 0;
+            width: 100%;
+            text-align: left;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--rose-doux);
+            padding-bottom: 8px;
+        }
+
+        .profile-pic-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--rose-vif);
+            margin-right: 10px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .post-text {
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.45;
+            font-size: 14px;
+        }
+
+        .post-img, .post-video {
+            width: 100%;
+            max-height: 440px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .post-actions {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-weight: 700;
+            color: var(--rose-vif);
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .follow-btn {
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        .follow-btn.followed {
+            background: #b8b8b8;
+            cursor: default;
+        }
+
+        .repost-badge {
+            font-size: 11px;
+            color: var(--texte-gris);
+            margin-bottom: 6px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .music-indicator {
+            font-size: 11px;
+            color: var(--rose-vif);
+            background: var(--rose-doux);
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* --- COMMENTAIRES & RÉPONSES --- */
+        .comment-section {
+            border-top: 1px solid var(--rose-doux);
+            margin-top: 12px;
+            padding-top: 10px;
+        }
+
+        .comment {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--texte-sombre);
+            background: #fff9fc;
+            padding: 7px 10px;
+            border-radius: 12px;
+        }
+
+        .comment-user {
+            font-weight: 700;
+            color: var(--rose-vif);
+        }
+
+        .reply-btn {
+            background: none;
+            border: none;
+            color: var(--rose-vif);
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: underline;
+            padding-left: 6px;
+        }
+
+        .del-btn {
+            background: none;
+            border: none;
+            color: #ff3b5c;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .replies-container {
+            margin-left: 18px;
+            border-left: 2px solid var(--rose-doux);
+            padding-left: 10px;
+            margin-top: 6px;
+        }
+
+        .comment-input-area {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            align-items: center;
+        }
+
+        .comment-input-area input {
+            flex: 1;
+            margin: 0;
+            padding: 9px 12px;
+            border-radius: 18px;
+            font-size: 12px;
+        }
+
+        .comment-input-area button.btn-ok {
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: none;
+            border-radius: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 9px 14px;
+            font-size: 12px;
+        }
+
+        /* --- INBOX & POPUPS --- */
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid var(--rose-doux);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .msg-btn {
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: none;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-row-msg, .group-row-msg {
+            padding: 10px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #fff0f6;
+        }
+
+        .quick-open-btn {
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        #group-popup, #group-profile-popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            border: 2px solid var(--rose-vif);
+            border-radius: 26px;
+            padding: 22px;
+            z-index: 2500;
+            width: 90%;
+            max-width: 330px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        /* --- FENÊTRE DE CHAT PRIVÉ / GROUPE --- */
+        #chat-window {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #ffffff;
+            border: 2.5px solid var(--rose-vif);
+            border-radius: 24px;
+            width: 94%;
+            max-width: 370px;
+            height: 480px;
+            z-index: 3000;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 14px 42px rgba(0, 0, 0, 0.28);
+        }
+
+        #chat-header {
+            background: var(--rose-vif);
+            color: #ffffff;
+            padding: 10px 14px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 14px;
+            overflow-y: auto;
+            background-color: var(--rose-clair);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .msg-bubble {
+            padding: 8px 12px;
+            border-radius: 16px;
+            max-width: 82%;
+            font-size: 13px;
+            line-height: 1.35;
+            position: relative;
+            word-break: break-word;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .msg-me {
+            background: var(--rose-vif);
+            color: #ffffff;
+            align-self: flex-end;
+        }
+
+        .msg-them {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--texte-sombre);
+            border: 1px solid var(--rose-doux);
+            align-self: flex-start;
+        }
+
+        .chat-img, .chat-video {
+            max-width: 100%;
+            max-height: 210px;
+            border-radius: 12px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* Sticker de discussion : un peu plus grand que le texte des messages */
+        .chat-sticker {
+            display: block;
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            margin-top: 4px;
+        }
+
+        .del-msg-btn {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #ff3b5c;
+            color: #ffffff;
+            border: none;
+            border-radius: 50%;
+            width: 17px;
+            height: 17px;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- PROFIL UTILISATEUR & DÉCOS --- */
+        .banner-container {
+            width: calc(100% + 44px);
+            height: 115px;
+            margin: -22px -22px 54px -22px;
+            background: #ffb8d6;
+            position: relative;
+            border-bottom: 2px solid var(--rose-vif);
+        }
+
+        #profil-banner-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .pfp-container {
+            position: absolute;
+            bottom: -46px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 96px;
+            height: 96px;
+            z-index: 5;
+        }
+
+        #profil-pic-big {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid #ffffff;
+            object-fit: cover;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        /* Stickers/décos déplaçables uniquement sur le profil de l'utilisateur */
+        .profile-draggable-sticker {
+            position: fixed;
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            z-index: 1500;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .profile-draggable-sticker:active {
+            cursor: grabbing;
+        } .profile-sticker-wrapper {
+            position: fixed;
+            z-index: 1500;
+            user-select: none;
+            touch-action: none;
+            transform-origin: center center;
+        }
+
+        .profile-sticker-wrapper .profile-draggable-sticker {
+            position: static;
+            width: 64px;
+            height: 64px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .profile-sticker-wrapper.selected {
+            outline: 2px dashed var(--rose-vif);
+            border-radius: 8px;
+        }
+
+        .sticker-handle {
+            display: none;
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .profile-sticker-wrapper.selected .sticker-handle {
+            display: flex;
+        }
+
+        .sticker-resize-handle {
+            right: -10px;
+            bottom: -10px;
+            cursor: nwse-resize;
+        }
+
+        .sticker-rotate-handle {
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: grab;
+        }
+
+        /* Sticker/image/GIF fixe intégré dans la bio */
+        .bio-inline-media {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            vertical-align: middle;
+            margin-left: 5px;
+            object-fit: contain;
+        }
+
+        #profil-bio {
+            font-size: 14px;
+            color: var(--texte-gris);
+            margin: 10px 0 12px 0;
+            font-style: italic;
+            word-break: break-word;
+        }
+
+        .profile-tools {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-bio {
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .btn-tool-circle {
+            background: var(--rose-doux);
+            color: var(--rose-vif);
+            border: 1.5px solid var(--rose-vif);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 15px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cert-badge {
+            color: #1da1f2;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        /* --- PLEIN ÉCRAN VIDÉO --- */
+        #video-fullscreen-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 9999;
+            flex-direction: column;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+        }
+
+        .fullscreen-video-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000000;
+        }
+
+        .fullscreen-video-container video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .video-ui-overlay {
+            position: absolute;
+            bottom: 36px;
+            left: 20px;
+            right: 20px;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+            max-width: 520px;
+        }
+
+        .close-video-btn {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            color: #ffffff;
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 10001;
+            background: rgba(0, 0, 0, 0.5);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="video-fullscreen-overlay">
+        <span class="close-video-btn" onclick="closeVideoFullscreen()">✖</span>
+    </div>
+
+    <div id="profile-stickers-layer"></div>
+
+    <!-- PAGE 1 : CONNEXION -->
+    <div id="page-connexion" class="page active">
+        <div class="login-box">
+            <h2 class="login-title">CONNEXION</h2>
+            <form id="loginForm">
+                <img id="profile-pic-preview" src="" alt="Aperçu photo de profil">
+                <label class="login-label" for="profileImageInput">PHOTO DE PROFIL</label>
+                <div class="file-picker-box">
+                    <input type="file" id="profileImageInput" accept="image/*" onchange="previewProfilePic()">
+                </div>
+                <input type="text" id="username" placeholder="Pseudo (tous caractères acceptés)" required>
+                <input type="password" id="password" placeholder="Mot de passe" required>
+                <button type="submit" class="btn-valider">VALIDER</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ONGLET 1 : HOME -->
+    <div id="page-accueil" class="page">
+        <div class="card">
+            <textarea id="postText" rows="3" placeholder="Partage ta journée, une note..."></textarea>
+            <div style="display: flex; gap: 8px; align-items: center; margin-top: 6px;">
+                <input type="file" id="postMedia" accept="image/*,video/*" style="flex: 1; font-size: 12px;">
+                <button type="button" onclick="document.getElementById('postAudio').click()" style="background: var(--rose-doux); border: 2px solid var(--rose-vif); border-radius: 50%; width: 40px; height: 40px; cursor: pointer; color: var(--rose-vif); font-weight: 800; flex-shrink: 0;">♫</button>
+                <input type="file" id="postAudio" accept="audio/*" hidden onchange="onAudioSelected()">
+            </div>
+            <div id="audio-selected-name" style="font-size: 11px; color: var(--rose-vif); text-align: left; margin-top: 4px;"></div>
+            <button type="button" onclick="creerPost()" style="background: var(--rose-vif); color: #ffffff; border: none; padding: 12px; width: 100%; border-radius: 15px; cursor: pointer; font-weight: 800; margin-top: 10px;">PUBLIER</button>
+        </div>
+        <div id="feed"></div>
+    </div>
+
+    <!-- ONGLET 2 : SEARCH -->
+    <div id="page-search" class="page">
+        <div class="card">
+            <h2 style="color: var(--rose-vif); margin-top: 0;">RECHERCHE</h2>
+            <input type="text" id="globalSearchInput" placeholder="Rechercher un pseudo ou un post..." oninput="filtrerRecherche()">
+            <div id="search-results" style="margin-top: 12px; text-align: left;"></div>
+        </div>
+    </div>
+
+    <!-- ONGLET 3 : INBOX -->
+    <div id="page-messages" class="page">
+        <div class="card">
+            <div class="msg-header">
+                <h2 style="color: var(--rose-vif); margin: 0;">MESSAGES</h2>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="admin-bg-btn" class="msg-btn" style="display: none;" title="Fond de toute l'application (Admin)" onclick="changerFondApplicationAdmin()">🎨</button>
+                    <button type="button" class="msg-btn" onclick="actionBoutonPlusInbox()">+</button>
+                    <button type="button" class="msg-btn" title="Créer un groupe" onclick="toggleGroupPopup()">*</button>
+                </div>
+            </div>
+            <div id="online-users-list"></div>
+            <div id="groups-list"></div>
+            <p id="no-msg-text" style="color: #888; font-size: 13px; margin-top: 10px;">Connecte-toi pour voir les utilisateurs.</p>
+        </div>
+    </div>
+
+    <!-- FENÊTRE DE DISCUSSION PRIVÉE / GROUPE -->
+    <div id="chat-window">
+        <div id="chat-header">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                <img id="chat-header-pp" src="" alt="Avatar" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; background: #ffffff; flex-shrink: 0;">
+                <span id="chat-with-name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@User</span>
+                <button type="button" onclick="document.getElementById('chatBgInput').click()" style="background: rgba(255,255,255,0.22); border: 1px solid #ffffff; border-radius: 8px; cursor: pointer; font-size: 15px; padding: 2px 6px; flex-shrink: 0;" title="Fond d'écran de la discussion (image ou GIF)">🖼️</button>
+                <input type="file" id="chatBgInput" hidden accept="image/*" onchange="changeChatBackground()">
+            </div>
+            <span onclick="closeChat()" style="cursor: pointer; font-size: 18px; padding: 0 4px;">✖</span>
+        </div>
+        <div id="chat-messages"></div>
+        <div class="comment-input-area" style="padding: 10px; background: #ffffff; border-top: 1px solid var(--rose-doux);">
+            <input type="text" id="chat-input" placeholder="Ton message...">
+            <button type="button" onclick="document.getElementById('chatMediaInput').click()" style="background: none; border: none; font-size: 20px; cursor: pointer;" title="Envoyer photo ou vidéo">📷</button>
+            <input type="file" id="chatMediaInput" hidden accept="image/*,video/*" onchange="sendPrivateMedia()">
+            <button type="button" onclick="ajouterStickerChat()" style="background: none; border: none; font-size: 20px; cursor: pointer;" title="Sticker (image ou GIF)">🏷️</button>
+            <button type="button" class="btn-ok" onclick="sendPrivateMsg()">OK</button>
+        </div>
+    </div>
+
+    <!-- POPUP CRÉATION DE GROUPE (*) -->
+    <div id="group-popup">
+        <h3 style="color: var(--rose-vif); margin-top: 0;">CRÉER UN GROUPE</h3>
+        <input type="text" id="new-group-name" placeholder="Nom du groupe...">
+        <div id="users-list-group" style="max-height: 150px; overflow-y: auto; border: 1px solid var(--rose-doux); border-radius: 12px; margin: 10px 0; text-align: left;"></div>
+        <button type="button" onclick="validerGroupe()" style="background: var(--rose-vif); color: #ffffff; border: none; padding: 11px; border-radius: 15px; font-weight: 800; cursor: pointer; width: 100%;">CRÉER LE GROUPE</button>
+        <button type="button" onclick="toggleGroupPopup()" style="background: none; border: none; color: var(--rose-vif); font-size: 11px; text-decoration: underline; cursor: pointer; margin-top: 10px;">ANNULER</button>
+    </div>
+
+    <!-- POPUP PROFIL DE GROUPE -->
+    <div id="group-profile-popup">
+        <h3 style="color: var(--rose-vif); margin-top: 0;">PROFIL DU GROUPE</h3>
+        <img id="group-pp-preview" src="" alt="Groupe" style="width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 3px solid var(--rose-vif); margin-bottom: 8px;">
+        <input type="file" id="group-pp-input" accept="image/*" onchange="previewGroupPic()" style="font-size: 11px; margin-bottom: 8px;">
+        <input type="text" id="edit-group-name" placeholder="Nom du groupe">
+        <button type="button" onclick="sauvegarderProfilGroupe()" style="background: var(--rose-vif); color: #ffffff; border: none; padding: 11px; border-radius: 15px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 8px;">SAUVEGARDER</button>
+        <button type="button" onclick="supprimerGroupe()" style="background: #ff3b5c; color: #ffffff; border: none; padding: 11px; border-radius: 15px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 8px;">SUPPRIMER LE GROUPE</button>
+        <button type="button" onclick="document.getElementById('group-profile-popup').style.display='none'" style="background: none; border: none; color: var(--rose-vif); font-size: 11px; text-decoration: underline; cursor: pointer; margin-top: 10px;">FERMER</button>
+    </div>
+
+    <!-- ONGLET 4 : MOI (PROFIL) -->
+    <div id="page-profil" class="page">
+        <div class="card">
+            <div class="banner-container" id="banner-box">
+                <img id="profil-banner-img" src="https://i.pinimg.com/736x/8d/e2/2e/8de22e28372652155d3b64c185e33433.jpg" alt="Bannière">
+                <div class="pfp-container">
+                    <img id="profil-pic-big" src="" alt="Photo de profil" onclick="clicPhotoProfil()">
+                    <input type="file" id="changePfpInput" hidden accept="image/*" onchange="changePfpAfterLogin()">
+                </div>
+                <input type="file" id="bannerInput" hidden accept="image/*" onchange="changeBanner()">
+            </div>
+
+            <h2 style="color: var(--rose-vif); margin: 8px 0 0 0;">
+                <span id="profil-name">@USER</span>
+                <span id="cert-icon" class="cert-badge" title="Certification / Admin" onclick="demanderCertification()">✔</span>
+            </h2>
+
+            <div id="profil-bio">Ajoute une biographie...</div>
+
+            <div class="profile-tools">
+                <button type="button" id="edit-bio-btn" class="btn-bio" onclick="modifierBio()">MODIFIER BIO</button>
+                <button type="button" id="edit-pfp-btn" class="btn-bio" onclick="document.getElementById('changePfpInput').click()">MODIFIER PROFIL</button>
+                <button type="button" id="edit-banner-btn" class="btn-bio" onclick="document.getElementById('bannerInput').click()">MODIFIER BANNIÈRE</button>
+                <button type="button" id="bio-sticker-btn" class="btn-tool-circle" title="Sticker déplaçable sur mon profil (image ou GIF)" onclick="ajouterStickerProfil()">🏷️</button>
+                <button type="button" id="bio-star-btn" class="btn-tool-circle" title="Ajouter une image ou un GIF fixe dans ma bio" onclick="ajouterMediaBio()">🌟</button>
+                <button type="button" id="clear-deco-btn" class="btn-tool-circle" style="background: #ff3b5c; color: #ffffff; border: none;" title="Effacer tous les stickers placés sur le profil" onclick="toutSupprimerStickersProfil()">🗑️</button>
+            </div>
+
+            <div style="display: flex; justify-content: space-around; margin: 18px 0 12px 0; border-top: 1px solid rgba(0, 0, 0, 0.06); padding-top: 14px;">
+                <div><b id="count-post" style="color: var(--rose-vif); font-size: 20px;">0</b><br><small>POSTS</small></div>
+                <div><b id="count-followers" style="color: var(--rose-vif); font-size: 20px;">0</b><br><small>FOLLOWERS</small></div>
+                <div><b id="total-likes" style="color: var(--rose-vif); font-size: 20px;">0</b><br><small>LIKES</small></div>
+            </div>
+
+            <button type="button" id="logout-btn" onclick="logout()" style="background: #f3f3f3; border: none; padding: 10px; font-size: 11px; width: 65%; border-radius: 12px; cursor: pointer; color: #777; font-weight: 700;">DECONNEXION</button>
+        </div>
+
+        <div id="profil-feed"></div>
+    </div>
+
+    <!-- NAVIGATION PRINCIPALE -->
+    <nav class="navbar" id="main-nav">
+        <button type="button" class="nav-item" onclick="showPage('page-accueil')">
+            <img src="https://i.pinimg.com/1200x/f3/9a/0d/f39a0d06b747ffd7ec2fb4b4170afc72.jpg" alt="Home" class="nav-icon">
+            <span>Home</span>
+        </button>
+        <button type="button" class="nav-item" onclick="showPage('page-search')">
+            <img src="https://i.pinimg.com/1200x/08/73/0b/08730b6f81bdc2177804f101abdfe1a9.jpg" alt="Search" class="nav-icon">
+            <span>Search</span>
+        </button>
+        <button type="button" class="nav-item" onclick="showPage('page-messages')">
+            <div id="inbox-notif" class="notif-badge">0</div>
+            <img src="https://i.pinimg.com/736x/bd/19/34/bd1934ff714ca0abcd7a2169ee75e014.jpg" alt="Inbox" class="nav-icon">
+            <span>Inbox</span>
+        </button>
+        <button type="button" class="nav-item" onclick="showPage('page-profil')">
+            <div id="nav-mini-pp" class="nav-icon" style="display: flex; align-items: center; justify-content: center; overflow: hidden;">👤</div>
+            <span>Moi</span>
+        </button>
+    </nav>
+<script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            push,
+            onValue,
+            get,
+            remove,
+            update
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // =========================================================================
+        // CONFIGURATION FIREBASE À REMPLIR (remplace les valeurs par les tiennes)
+        // =========================================================================
+        const FIREBASE_CONFIG_A_REMPLIR = {
+            apiKey: "AIzaSyDXIFr1peKcdmgWJuzY0ltWhLzXFH3PAjg",
+            authDomain: "jaydefinitive-edition.firebaseapp.com",
+            databaseURL: "https://jaydefinitive-edition-default-rtdb.firebaseio.com",
+            projectId: "jaydefinitive-edition",
+            storageBucket: "jaydefinitive-edition.firebasestorage.app",
+            messagingSenderId: "523534943652",
+            appId: "1:523534943652:web:45ba47a53792bad217ad31"
+        };
+
+        const MOT_DE_PASSE_ADMIN = "LNFNDDZLlendnfjeelkPZIK1093843!?1???";
+        const FOND_DEFAUT_APP = "https://i.pinimg.com/736x/dc/12/c8/dc12c8629ff2c1330a2270047616e8d8.jpg";
+        const BANNIERE_DEFAUT = "https://i.pinimg.com/736x/8d/e2/2e/8de22e28372652155d3b64c185e33433.jpg";
+        const AVATAR_DEFAUT = "https://i.pinimg.com/736x/af/a3/24/afa324ff15091f93624bb470d60a592.jpg";
+
+        const app = initializeApp(FIREBASE_CONFIG_A_REMPLIR);
+        const db = getDatabase(app);
+
+        // =========================================================================
+        // ÉTAT GLOBAL DE LA SESSION ET DU PROFIL AFFICHÉ
+        // =========================================================================
+        let sessionUser = "";
+        let sessionPass = "";
+        let sessionPp = AVATAR_DEFAUT;
+        let isAdmin = false;
+
+        let profilAfficheUser = "";
+        let profilStickersCourants = [];
+        let dragState = null;
+
+        let chatTarget = "";
+        let isGroupChat = false;
+        let currentGroupId = "";
+        let pendingChatStickerUrl = "";
+        let selectedGroupMembers = [];
+
+        let allPostsCache = [];
+        let allUsersCache = {};
+        let allVideoPosts = [];
+        let unsubProfilUser = null;
+        let unsubProfilFeed = null;
+
+        const postAudioObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const audio = entry.target.querySelector("audio");
+                if (!audio) return;
+                if (entry.isIntersecting) {
+                    audio.play().catch(() => {});
+                } else {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+            });
+        }, { threshold: 0.65 });
+
+        function escapeHtml(texte) {
+            return String(texte || "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        function estUrlImageOuGifValide(url) {
+            if (!url) return false;
+            const trimmed = url.trim();
+            return (
+                trimmed.startsWith("https://") ||
+                trimmed.startsWith("http://") ||
+                trimmed.startsWith("data:image/")
+            );
+        }
+
+        function lireFichierEnDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =========================================================================
+        // CONNEXION & INSCRIPTION
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            const savedUser = localStorage.getItem("jaygram_session_user");
+            const savedPass = localStorage.getItem("jaygram_session_pass");
+            if (savedUser && savedPass) {
+                verifierConnexion(savedUser, savedPass, true);
+            }
+        });
+
+        window.previewProfilePic = async function () {
+            const input = document.getElementById("profileImageInput");
+            const preview = document.getElementById("profile-pic-preview");
+            if (input.files && input.files[0]) {
+                const dataUrl = await lireFichierEnDataUrl(input.files[0]);
+                preview.src = dataUrl;
+                preview.style.display = "block";
+                sessionPp = dataUrl;
+            }
+        };
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const pseudo = document.getElementById("username").value.trim();
+            const mdp = document.getElementById("password").value;
+            if (!pseudo || !mdp) return;
+            await verifierConnexion(pseudo, mdp, false);
+        });
+
+        async function verifierConnexion(pseudo, mdp, autoLogin) {
+            try {
+                const userRef = ref(db, "users/" + encodeURIComponent(pseudo));
+                const snap = await get(userRef);
+
+                if (snap.exists()) {
+                    const data = snap.val();
+                    if (data.password === mdp) {
+                        sessionUser = data.name || pseudo;
+                        sessionPass = mdp;
+                        sessionPp = data.pp || sessionPp || AVATAR_DEFAUT;
+                        isAdmin = Boolean(data.isAdmin);
+                        if (data.pp !== sessionPp) {
+                            await update(userRef, { pp: sessionPp });
+                        }
+                        localStorage.setItem("jaygram_session_user", sessionUser);
+                        localStorage.setItem("jaygram_session_pass", sessionPass);
+                        demarrerApplication();
+                    } else if (!autoLogin) {
+                        alert("Mot de passe incorrect.");
+                    }
+                } else if (!autoLogin) {
+                    const ppFinale = sessionPp || AVATAR_DEFAUT;
+                    const nouveauCompte = {
+                        name: pseudo,
+                        password: mdp,
+                        pp: ppFinale,
+                        banner: BANNIERE_DEFAUT,
+                        bio: "Ajoute une biographie...",
+                        bioMedia: "",
+                        profileStickers: [],
+                        isAdmin: false,
+                        createdAt: Date.now()
+                    };
+                    await set(userRef, nouveauCompte);
+                    sessionUser = pseudo;
+                    sessionPass = mdp;
+                    sessionPp = ppFinale;
+                    isAdmin = false;
+                    localStorage.setItem("jaygram_session_user", sessionUser);
+                    localStorage.setItem("jaygram_session_pass", sessionPass);
+                    demarrerApplication();
+                }
+            } catch (err) {
+                console.error(err);
+                if (!autoLogin) {
+                    alert("Erreur Firebase : vérifie ta configuration FIREBASE_CONFIG_A_REMPLIR et les règles Realtime Database.");
+                }
+            }
+        }
+
+        function demarrerApplication() {
+            document.getElementById("page-connexion").classList.remove("active");
+            document.getElementById("main-nav").style.display = "flex";
+            document.getElementById("no-msg-text").style.display = "none";
+
+            document.getElementById("nav-mini-pp").innerHTML =
+                `<img src="${escapeHtml(sessionPp)}" alt="Moi" style="width: 100%; height: 100%; object-fit: cover;">`;
+
+            appliquerEtatAdminUI();
+            ecouterFondGlobalApp();
+            ecouterPosts();
+            ecouterUtilisateurs();
+            ecouterGroupes();
+            ecouterNotifications();
+
+            showPage("page-accueil");
+        }
+
+        window.logout = function () {
+            localStorage.removeItem("jaygram_session_user");
+            localStorage.removeItem("jaygram_session_pass");
+            location.reload();
+        };
+
+        // =========================================================================
+        // FOND GLOBAL DE L'APPLICATION (CHOISI PAR L'ADMIN DEPUIS INBOX)
+        // =========================================================================
+        function ecouterFondGlobalApp() {
+            onValue(ref(db, "app_settings/global_bg"), (snap) => {
+                const url = snap.val();
+                const bgFinale = estUrlImageOuGifValide(url) ? url.trim() : FOND_DEFAUT_APP;
+                document.body.style.backgroundImage = `url("${bgFinale}")`;
+                document.querySelectorAll(".page:not(#page-connexion)").forEach((pageEl) => {
+                    pageEl.style.backgroundImage = `url("${bgFinale}")`;
+                });
+            });
+        }
+
+        window.changerFondApplicationAdmin = async function () {
+            if (!isAdmin) return;
+            const currentSnap = await get(ref(db, "app_settings/global_bg"));
+            const actuel = currentSnap.val() || "";
+            const lien = prompt(
+                "Entre le lien (URL) de l'image ou du GIF (ex: arbres de sakura) pour le fond de toute l'application :",
+                actuel
+            );
+            if (lien === null) return;
+            const propre = lien.trim();
+            if (!propre) {
+                await set(ref(db, "app_settings/global_bg"), "");
+                alert("Fond global réinitialisé.");
+                return;
+            }
+            if (!estUrlImageOuGifValide(propre)) {
+                alert("Lien invalide. Utilise un lien https://... ou http://...");
+                return;
+            }
+            await set(ref(db, "app_settings/global_bg"), propre);
+            alert("Fond de l'application mis à jour pour tout le monde.");
+        };
+
+        // =========================================================================
+        // NAVIGATION ENTRE LES 4 ONGLETS + GESTION DES STICKERS DE PROFIL
+        // =========================================================================
+        window.showPage = function (pageId, skipProfileReset = false) {
+            document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) targetPage.classList.add("active");
+
+            // Les stickers déplaçables n'apparaissent que lorsque l'onglet profil est actif
+            const stickersLayer = document.getElementById("profile-stickers-layer");
+            if (pageId === "page-profil") {
+                stickersLayer.style.display = "block";
+                if (!skipProfileReset && sessionUser) {
+                    chargerProfil(sessionUser);
+                }
+            } else {
+                stickersLayer.style.display = "none";
+            }
+
+            if (pageId === "page-messages") {
+                document.getElementById("inbox-notif").style.display = "none";
+            }
+        };
+
+        // =========================================================================
+        // ONGLET 1 : HOME (NOTES, IMAGES, VIDÉOS, AUDIO, LIKES, REPUBLIER, COMMENTS)
+        // =========================================================================
+        window.onAudioSelected = function () {
+            const audioInput = document.getElementById("postAudio");
+            const label = document.getElementById("audio-selected-name");
+            if (audioInput.files && audioInput.files[0]) {
+                label.textContent = "♫ Audio sélectionné : " + audioInput.files[0].name;
+            } else {
+                label.textContent = "";
+            }
+        };
+
+        window.creerPost = async function () {
+            const text = document.getElementById("postText").value.trim();
+            const mediaInput = document.getElementById("postMedia");
+            const audioInput = document.getElementById("postAudio");
+
+            const hasMedia = mediaInput.files && mediaInput.files[0];
+            const hasAudio = audioInput.files && audioInput.files[0];
+
+            if (!text && !hasMedia && !hasAudio) {
+                alert("Écris une note ou ajoute un média avant de publier.");
+                return;
+            }
+
+            let imgData = "";
+            let videoData = "";
+            let audioData = "";
+
+            if (hasMedia) {
+                const file = mediaInput.files[0];
+                const dataUrl = await lireFichierEnDataUrl(file);
+                if (file.type.startsWith("video/")) {
+                    videoData = dataUrl;
+                } else {
+                    imgData = dataUrl;
+                }
+            }
+
+            if (hasAudio) {
+                audioData = await lireFichierEnDataUrl(audioInput.files[0]);
+            }
+
+            const postData = {
+                text: text,
+                user: sessionUser,
+                pp: sessionPp,
+                timestamp: Date.now(),
+                img: imgData,
+                video: videoData,
+                audio: audioData,
+                likes: 0,
+                likedBy: {},
+                repostFrom: ""
+            };
+
+            await push(ref(db, "posts"), postData);
+
+            document.getElementById("postText").value = "";
+            mediaInput.value = "";
+            audioInput.value = "";
+            document.getElementById("audio-selected-name").textContent = "";
+        };
+
+        function ecouterPosts() {
+            onValue(ref(db, "posts"), (snapshot) => {
+                const feed = document.getElementById("feed");
+                feed.innerHTML = "";
+                allPostsCache = [];
+                allVideoPosts = [];
+
+                snapshot.forEach((child) => {
+                    allPostsCache.push({ id: child.key, ...child.val() });
+                });
+
+                allPostsCache.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                allVideoPosts = allPostsCache.filter((p) => Boolean(p.video));
+
+                allPostsCache.forEach((post) => {
+                    renderPostCard(post, feed);
+                });
+
+                if (document.getElementById("page-profil").classList.contains("active") && profilAfficheUser) {
+                    renderProfilFeed(profilAfficheUser);
+                }
+            });
+        }
+
+        function renderPostCard(p, container) {
+            const card = document.createElement("div");
+            card.className = "post";
+            card.id = "post-" + p.id;
+
+            const userLive = allUsersCache[p.user];
+            const avatarUrl = (userLive && userLive.pp) ? userLive.pp : (p.pp || AVATAR_DEFAUT);
+            const isOwnerOrAdmin = p.user === sessionUser || isAdmin;
+            const likedByCurrent = Boolean(p.likedBy && p.likedBy[sessionUser]);
+            const likesCount = p.likedBy ? Object.keys(p.likedBy).length : (p.likes || 0);
+
+            const repostHtml = p.repostFrom
+                ? `<span class="repost-badge">🔁 Republié par @${escapeHtml(p.user)} (depuis @${escapeHtml(p.repostFrom)})</span>`
+                : "";
+
+            const delHtml = isOwnerOrAdmin
+                ? `<button type="button" onclick="deletePost('${p.id}')" style="background: none; border: none; color: #ff3b5c; font-size: 16px; cursor: pointer;" title="Supprimer le post">🗑️</button>`
+                : "";
+
+            const audioHtml = p.audio
+                ? `<div class="music-indicator">♫ Musique jointe</div><audio src="${p.audio}" loop playsinline></audio>`
+                : "";
+
+            const imgHtml = p.img
+                ? `<img src="${p.img}" alt="Image du post" class="post-img">`
+                : "";
+
+            const videoHtml = p.video
+                ? `<video src="${p.video}" class="post-video" playsinline muted onclick="openVideoFullscreen('${p.id}')"></video>`
+                : "";
+
+            card.innerHTML = `
+                ${repostHtml}
+                <div class="post-header">
+                    <div style="display: flex; align-items: center; cursor: pointer;" onclick="voirProfil('${escapeHtml(p.user)}')">
+                        <img src="${escapeHtml(avatarUrl)}" alt="Avatar" class="profile-pic-small">
+                        <strong style="color: var(--rose-vif);">@${escapeHtml(p.user)}</strong>
+                    </div>
+                    ${delHtml}
+                </div>
+                <div class="post-text">${escapeHtml(p.text || "")}</div>
+                ${audioHtml}
+                ${imgHtml}
+                ${videoHtml}
+                <div class="post-actions">
+                    <span onclick="toggleLike('${p.id}')">${likedByCurrent ? "❤️" : "🤍"} ${likesCount} J'aime</span>
+                    <span onclick="republierPost('${p.id}')">🔁 Republier</span>
+                    <span onclick="toggleCommentSection('${p.id}')">💬 Commenter</span>
+                </div>
+                <div id="comment-area-${p.id}" class="comment-section" style="display: none;">
+                    <div id="comments-list-${p.id}"></div>
+                    <div class="comment-input-area">
+                        <input type="text" id="input-${p.id}" placeholder="Écrire un commentaire...">
+                        <button type="button" class="btn-ok" onclick="addComment('${p.id}')">OK</button>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+            postAudioObserver.observe(card);
+            chargerCommentaires(p.id);
+        }
+
+        window.toggleLike = async function (postId) {
+            const likeRef = ref(db, `posts/${postId}/likedBy/${encodeURIComponent(sessionUser)}`);
+            const snap = await get(likeRef);
+            if (snap.exists()) {
+                await remove(likeRef);
+            } else {
+                await set(likeRef, true);
+            }
+            const allLikesSnap = await get(ref(db, `posts/${postId}/likedBy`));
+            const total = allLikesSnap.exists() ? Object.keys(allLikesSnap.val()).length : 0;
+            await update(ref(db, `posts/${postId}`), { likes: total });
+        };
+
+        window.republierPost = async function (postId) {
+            const snap = await get(ref(db, "posts/" + postId));
+            if (!snap.exists()) return;
+            const original = snap.val();
+            if (original.user === sessionUser) {
+                alert("Tu ne peux pas republier ton propre post.");
+                return;
+            }
+            await push(ref(db, "posts"), {
+                text: original.text || "",
+                img: original.img || "",
+                video: original.video || "",
+                audio: original.audio || "",
+                user: sessionUser,
+                pp: sessionPp,
+                timestamp: Date.now(),
+                likes: 0,
+                likedBy: {},
+                repostFrom: original.user
+            });
+            alert("Post republié !");
+        };
+
+        window.deletePost = async function (postId) {
+            if (!confirm("Supprimer ce post ?")) return;
+            await remove(ref(db, "posts/" + postId));
+        };
+
+        window.toggleCommentSection = function (postId) {
+            const area = document.getElementById("comment-area-" + postId);
+            if (!area) return;
+            area.style.display = area.style.display === "none" ? "block" : "none";
+        };
+
+        window.addComment = async function (postId, parentCommentId = null) {
+            const inputId = parentCommentId ? `reply-input-${parentCommentId}` : `input-${postId}`;
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const texte = input.value.trim();
+            if (!texte) return;
+
+            const path = parentCommentId
+                ? `posts/${postId}/comments/${parentCommentId}/replies`
+                : `posts/${postId}/comments`;
+
+            await push(ref(db, path), {
+                user: sessionUser,
+                text: texte,
+                timestamp: Date.now()
+            });
+            input.value = "";
+        };
+
+        window.showReplyBox = function (commentId, postId) {
+            const box = document.getElementById(`reply-box-${commentId}`);
+            if (!box) return;
+            box.innerHTML = `
+                <div class="comment-input-area">
+                    <input type="text" id="reply-input-${commentId}" placeholder="Répondre...">
+                    <button type="button" class="btn-ok" onclick="addComment('${postId}', '${commentId}')">OK</button>
+                </div>
+            `;
+        };
+
+        function chargerCommentaires(postId) {
+            onValue(ref(db, `posts/${postId}/comments`), (snapshot) => {
+                const list = document.getElementById(`comments-list-${postId}`);
+                if (!list) return;
+                list.innerHTML = "";
+
+                snapshot.forEach((child) => {
+                    const c = child.val();
+                    const cid = child.key;
+                    const canDelete = c.user === sessionUser || isAdmin;
+                    const delBtn = canDelete
+                        ? `<button type="button" class="del-btn" onclick="deleteComment('${postId}', '${cid}')">✖</button>`
+                        : "";
+
+                    const commentDiv = document.createElement("div");
+                    commentDiv.className = "comment";
+                    commentDiv.innerHTML = `
+                        <span class="comment-user">@${escapeHtml(c.user)}</span>: ${escapeHtml(c.text)}
+                        ${delBtn}
+                        <button type="button" class="reply-btn" onclick="showReplyBox('${cid}', '${postId}')">Répondre</button>
+                        <div id="replies-${cid}" class="replies-container"></div>
+                        <div id="reply-box-${cid}"></div>
+                    `;
+                    list.appendChild(commentDiv);
+
+                    if (c.replies) {
+                        const repliesContainer = commentDiv.querySelector(`#replies-${cid}`);
+                        Object.keys(c.replies).forEach((rid) => {
+                            const r = c.replies[rid];
+                            const canDelReply = r.user === sessionUser || isAdmin;
+                            const rDelBtn = canDelReply
+                                ? `<button type="button" class="del-btn" onclick="deleteComment('${postId}', '${cid}', '${rid}')">✖</button>`
+                                : "";
+                            repliesContainer.innerHTML += `
+                                <div class="comment">
+                                    <span class="comment-user">@${escapeHtml(r.user)}</span>: ${escapeHtml(r.text)} ${rDelBtn}
+                                </div>
+                            `;
+                        });
+                    }
+                });
+            });
+        }
+
+        window.deleteComment = async function (postId, cid, rid = null) {
+            if (!confirm("Supprimer ce commentaire ?")) return;
+            const path = rid
+                ? `posts/${postId}/comments/${cid}/replies/${rid}`
+                : `posts/${postId}/comments/${cid}`;
+            await remove(ref(db, path));
+        };
+
+        // =========================================================================
+        // LECTEUR VIDÉO PLEIN ÉCRAN
+        // =========================================================================
+        window.openVideoFullscreen = function (postId) {
+            const overlay = document.getElementById("video-fullscreen-overlay");
+            overlay.innerHTML = `<span class="close-video-btn" onclick="closeVideoFullscreen()">✖</span>`;
+            overlay.style.display = "flex";
+
+            allVideoPosts.forEach((p) => {
+                const container = document.createElement("div");
+                container.className = "fullscreen-video-container";
+                container.id = "full-vid-" + p.id;
+                container.innerHTML = `
+                    <video src="${p.video}" loop playsinline onclick="this.paused ? this.play() : this.pause()"></video>
+                    <div class="video-ui-overlay">
+                        <strong style="color: var(--rose-doux); cursor: pointer;" onclick="closeVideoFullscreen(); voirProfil('${escapeHtml(p.user)}')">@${escapeHtml(p.user)}</strong>
+                        <p style="margin: 6px 0 0 0;">${escapeHtml(p.text || "")}</p>
+                    </div>
+                `;
+                overlay.appendChild(container);
+            });
+
+            const target = document.getElementById("full-vid-" + postId);
+            if (target) target.scrollIntoView();
+
+            const vidObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    const vid = entry.target.querySelector("video");
+                    if (!vid) return;
+                    if (entry.isIntersecting) {
+                        vid.muted = false;
+                        vid.play().catch(() => {});
+                    } else {
+                        vid.pause();
+                    }
+                });
+            }, { threshold: 0.75 });
+
+            overlay.querySelectorAll(".fullscreen-video-container").forEach((el) => vidObserver.observe(el));
+        };
+
+        window.closeVideoFullscreen = function () {
+            const overlay = document.getElementById("video-fullscreen-overlay");
+            overlay.style.display = "none";
+            overlay.querySelectorAll("video").forEach((v) => v.pause());
+            overlay.innerHTML = `<span class="close-video-btn" onclick="closeVideoFullscreen()">✖</span>`;
+        };
+
+        // =========================================================================
+        // ONGLET 2 : SEARCH
+        // =========================================================================
+        window.filtrerRecherche = function () {
+            const query = document.getElementById("globalSearchInput").value.trim().toLowerCase();
+            const results = document.getElementById("search-results");
+            results.innerHTML = "";
+            if (!query) return;
+
+            const usersFound = Object.values(allUsersCache).filter((u) =>
+                (u.name || "").toLowerCase().includes(query)
+            );
+            const postsFound = allPostsCache.filter((p) =>
+                (p.text || "").toLowerCase().includes(query) ||
+                (p.user || "").toLowerCase().includes(query)
+            );
+
+            if (usersFound.length > 0) {
+                results.innerHTML += `<h4 style="color: var(--rose-vif); margin: 8px 0;">Utilisateurs</h4>`;
+                usersFound.forEach((u) => {
+                    results.innerHTML += `
+                        <div style="padding: 8px; border-bottom: 1px solid var(--rose-doux); cursor: pointer;" onclick="voirProfil('${escapeHtml(u.name)}')">
+                            <strong>@${escapeHtml(u.name)}</strong>
+                        </div>
+                    `;
+                });
+            }
+
+            if (postsFound.length > 0) {
+                results.innerHTML += `<h4 style="color: var(--rose-vif); margin: 12px 0 8px 0;">Posts</h4>`;
+                postsFound.forEach((p) => {
+                    results.innerHTML += `
+                        <div style="padding: 8px; border-bottom: 1px solid var(--rose-doux);">
+                            <strong>@${escapeHtml(p.user)}</strong> : ${escapeHtml(p.text || "[Média]")}
+                        </div>
+                    `;
+                });
+            }
+
+            if (usersFound.length === 0 && postsFound.length === 0) {
+                results.innerHTML = `<p style="color: #888; font-size: 13px;">Aucun résultat.</p>`;
+            }
+        };
+
+        // =========================================================================
+        // ONGLET 3 : INBOX, MESSAGERIE PRIVÉE & GROUPES
+        // =========================================================================
+        window.actionBoutonPlusInbox = function () {
+            // Bouton conservé tel quel pour correspondre à la structure de l'interface.
+        };
+
+        function ecouterUtilisateurs() {
+            onValue(ref(db, "users"), (snapshot) => {
+                allUsersCache = {};
+                const list = document.getElementById("online-users-list");
+                const groupList = document.getElementById("users-list-group");
+                list.innerHTML = "";
+                groupList.innerHTML = "";
+
+                snapshot.forEach((child) => {
+                    const u = child.val();
+                    if (!u || !u.name) return;
+                    allUsersCache[u.name] = u;
+
+                    if (u.name !== sessionUser) {
+                        const row = document.createElement("div");
+                        row.className = "user-row-msg";
+                        row.setAttribute("data-user", u.name);
+
+                        const adminDeleteBtn = isAdmin
+                            ? `<button type="button" onclick="supprimerCompteAdmin('${escapeHtml(u.name)}')" style="background: #ff3b5c; color: #ffffff; border: none; border-radius: 10px; padding: 6px 9px; cursor: pointer; margin-left: 6px; font-size: 11px; font-weight: 700;" title="Supprimer ce compte et ses posts">Suppr</button>`
+                            : "";
+
+                        row.innerHTML = `
+                            <div style="display: flex; align-items: center; cursor: pointer; min-width: 0;" onclick="voirProfil('${escapeHtml(u.name)}')">
+                                <img src="${escapeHtml(u.pp || AVATAR_DEFAUT)}" alt="Avatar" style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--rose-vif); margin-right: 10px; object-fit: cover; flex-shrink: 0;">
+                                <strong style="color: var(--rose-vif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@${escapeHtml(u.name)}</strong>
+                            </div>
+                            <div style="display: flex; align-items: center; flex-shrink: 0;">
+                                <span class="contact-badge">0</span>
+                                <button type="button" class="quick-open-btn" onclick="openChat('${escapeHtml(u.name)}', false)">Ouvrir</button>
+                                ${adminDeleteBtn}
+                            </div>
+                        `;
+                        list.appendChild(row);
+
+                        const opt = document.createElement("div");
+                        opt.className = "user-option";
+                        opt.style = "padding: 9px 12px; cursor: pointer; color: var(--rose-vif); font-weight: 700; border-bottom: 1px solid #fff3f8;";
+                        opt.textContent = "@" + u.name;
+                        opt.onclick = () => toggleSelectGroupUser(opt, u.name);
+                        groupList.appendChild(opt);
+                    }
+                });
+            });
+        }
+
+        // Droits admin : suppression d'un compte indésirable et de ses posts
+        window.supprimerCompteAdmin = async function (targetUsername) {
+            if (!isAdmin) return;
+            if (!confirm(`Supprimer définitivement le compte @${targetUsername} ainsi que tous ses posts ?`)) {
+                return;
+            }
+
+            const postsSnap = await get(ref(db, "posts"));
+            if (postsSnap.exists()) {
+                const updatesObj = {};
+                postsSnap.forEach((child) => {
+                    if (child.val().user === targetUsername) {
+                        updatesObj["posts/" + child.key] = null;
+                    }
+                });
+                if (Object.keys(updatesObj).length > 0) {
+                    await update(ref(db), updatesObj);
+                }
+            }
+
+            await remove(ref(db, "users/" + encodeURIComponent(targetUsername)));
+            alert(`Le compte @${targetUsername} et ses posts ont été supprimés.`);
+        };
+
+        function getDmChatId(userA, userB) {
+            return [encodeURIComponent(userA), encodeURIComponent(userB)].sort().join("__");
+        }
+
+        window.openChat = async function (target, isGroup = false) {
+            isGroupChat = isGroup;
+            chatTarget = target;
+            currentGroupId = isGroup ? target : "";
+            pendingChatStickerUrl = "";
+
+            const chatId = isGroup ? target : getDmChatId(sessionUser, target);
+            localStorage.setItem(`last_read_${chatId}_${sessionUser}`, String(Date.now()));
+
+            const chatWin = document.getElementById("chat-window");
+            const chatBox = document.getElementById("chat-messages");
+            chatBox.innerHTML = "";
+            chatBox.style.backgroundImage = "none";
+            chatWin.style.display = "flex";
+
+            const dbMsgsPath = isGroup ? `group_messages/${target}` : `direct_messages/${chatId}`;
+            const settingsPath = isGroup ? `group_settings/${target}` : `dm_settings/${chatId}`;
+
+            if (isGroup) {
+                const gSnap = await get(ref(db, "groups/" + target));
+                if (!gSnap.exists()) {
+                    closeChat();
+                    return;
+                }
+                const gData = gSnap.val();
+                document.getElementById("chat-with-name").textContent = gData.name || "Groupe";
+                document.getElementById("chat-header-pp").src = gData.pp || AVATAR_DEFAUT;
+            } else {
+                document.getElementById("chat-with-name").textContent = "@" + target;
+                const uData = allUsersCache[target];
+                document.getElementById("chat-header-pp").src = (uData && uData.pp) || AVATAR_DEFAUT;
+            }
+
+            // Fond d'écran partagé de la discussion (image ou GIF visible des deux côtés)
+            onValue(ref(db, `${settingsPath}/wallpaper`), (snap) => {
+                const wp = snap.val();
+                if (estUrlImageOuGifValide(wp)) {
+                    chatBox.style.backgroundImage = `url("${wp.trim()}")`;
+                } else {
+                    chatBox.style.backgroundImage = "none";
+                }
+            });
+
+            onValue(ref(db, dbMsgsPath), (snapshot) => {
+                chatBox.innerHTML = "";
+                snapshot.forEach((child) => {
+                    renderChatBubble(child.val(), child.key, dbMsgsPath, chatBox);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+                localStorage.setItem(`last_read_${chatId}_${sessionUser}`, String(Date.now()));
+            });
+        };
+
+        window.closeChat = function () {
+            document.getElementById("chat-window").style.display = "none";
+            pendingChatStickerUrl = "";
+        };
+
+        window.changeChatBackground = async function () {
+            const fileInput = document.getElementById("chatBgInput");
+            if (!fileInput.files || !fileInput.files[0]) return;
+            const dataUrl = await lireFichierEnDataUrl(fileInput.files[0]);
+            const chatId = isGroupChat ? currentGroupId : getDmChatId(sessionUser, chatTarget);
+            const settingsPath = isGroupChat ? `group_settings/${currentGroupId}` : `dm_settings/${chatId}`;
+            await update(ref(db, settingsPath), { wallpaper: dataUrl });
+            fileInput.value = "";
+        };
+
+        window.ajouterStickerChat = function () {
+            const lien = prompt("Entre le lien (URL) d'un GIF ou d'une image pour le sticker :");
+            if (lien && estUrlImageOuGifValide(lien)) {
+                pendingChatStickerUrl = lien.trim();
+                alert("Sticker prêt ! Clique sur OK (ou écris un message puis OK) pour l'envoyer.");
+            } else if (lien !== null) {
+                alert("Lien invalide.");
+            }
+        };
+
+        window.sendPrivateMedia = async function () {
+            const fileInput = document.getElementById("chatMediaInput");
+            if (!fileInput.files || !fileInput.files[0]) return;
+            const file = fileInput.files[0];
+            const dataUrl = await lireFichierEnDataUrl(file);
+            const isVid = file.type.startsWith("video/");
+
+            const payload = {
+                sender: sessionUser,
+                timestamp: Date.now(),
+                photo: isVid ? "" : dataUrl,
+                video: isVid ? dataUrl : ""
+            };
+
+            const targetPath = isGroupChat
+                ? `group_messages/${currentGroupId}`
+                : `direct_messages/${getDmChatId(sessionUser, chatTarget)}`;
+            await push(ref(db, targetPath), payload);
+            fileInput.value = "";
+        };
+
+        window.sendPrivateMsg = async function () {
+            const input = document.getElementById("chat-input");
+            const texte = input.value.trim();
+            if (!texte && !pendingChatStickerUrl) return;
+
+            const payload = {
+                sender: sessionUser,
+                text: texte,
+                sticker: pendingChatStickerUrl || "",
+                timestamp: Date.now()
+            };
+
+            const targetPath = isGroupChat
+                ? `group_messages/${currentGroupId}`
+                : `direct_messages/${getDmChatId(sessionUser, chatTarget)}`;
+            await push(ref(db, targetPath), payload);
+
+            input.value = "";
+            pendingChatStickerUrl = "";
+        };
+
+        function renderChatBubble(m, mid, path, container) {
+            const div = document.createElement("div");
+            const isMine = m.sender === sessionUser;
+            div.className = `msg-bubble ${isMine ? "msg-me" : "msg-them"}`;
+
+            const canDelete = isMine || isAdmin;
+            const delBtn = canDelete
+                ? `<button type="button" class="del-msg-btn" onclick="deleteChatMessage('${path}', '${mid}')">✖</button>`
+                : "";
+
+            let html = delBtn;
+            if (isGroupChat && !isMine) {
+                html += `<div style="font-size: 10px; font-weight: 700; opacity: 0.75; margin-bottom: 2px;">@${escapeHtml(m.sender)}</div>`;
+            }
+            if (m.text) {
+                html += `<div>${escapeHtml(m.text)}</div>`;
+            }
+            if (m.sticker && estUrlImageOuGifValide(m.sticker)) {
+                html += `<img src="${escapeHtml(m.sticker)}" alt="Sticker" class="chat-sticker">`;
+            }
+            if (m.photo) {
+                html += `<img src="${m.photo}" alt="Photo" class="chat-img">`;
+            }
+            if (m.video) {
+                html += `<video src="${m.video}" class="chat-video" controls playsinline></video>`;
+            }
+
+            div.innerHTML = html;
+            container.appendChild(div);
+        }
+
+        window.deleteChatMessage = async function (path, mid) {
+            if (!confirm("Supprimer ce message ?")) return;
+            await remove(ref(db, `${path}/${mid}`));
+        };
+
+        // =========================================================================
+        // GROUPES (*)
+        // =========================================================================
+        window.toggleGroupPopup = function () {
+            const popup = document.getElementById("group-popup");
+            const willOpen = popup.style.display !== "block";
+            popup.style.display = willOpen ? "block" : "none";
+            selectedGroupMembers = [];
+            document.querySelectorAll("#users-list-group .user-option").forEach((el) => {
+                el.style.background = "none";
+            });
+        };
+
+        function toggleSelectGroupUser(el, username) {
+            if (selectedGroupMembers.includes(username)) {
+                selectedGroupMembers = selectedGroupMembers.filter((u) => u !== username);
+                el.style.background = "none";
+            } else {
+                selectedGroupMembers.push(username);
+                el.style.background = "var(--rose-doux)";
+            }
+        }
+
+        window.validerGroupe = async function () {
+            const nom = document.getElementById("new-group-name").value.trim();
+            if (!nom || selectedGroupMembers.length === 0) {
+                alert("Indique un nom de groupe et sélectionne au moins un membre.");
+                return;
+            }
+            const members = Array.from(new Set([...selectedGroupMembers, sessionUser]));
+            const groupRef = push(ref(db, "groups"));
+            await set(groupRef, {
+                id: groupRef.key,
+                name: nom,
+                pp: AVATAR_DEFAUT,
+                members: members,
+                owner: sessionUser
+            });
+            document.getElementById("new-group-name").value = "";
+            window.toggleGroupPopup();
+        };
+
+        function ecouterGroupes() {
+            onValue(ref(db, "groups"), (snap) => {
+                const list = document.getElementById("groups-list");
+                list.innerHTML = "";
+                snap.forEach((child) => {
+                    const g = child.val();
+                    if (g && Array.isArray(g.members) && g.members.includes(sessionUser)) {
+                        const row = document.createElement("div");
+                        row.className = "group-row-msg";
+                        row.setAttribute("data-id", g.id);
+                        row.innerHTML = `
+                            <div style="display: flex; align-items: center; cursor: pointer;" onclick="ouvrirProfilGroupe('${escapeHtml(g.id)}')">
+                                <img src="${escapeHtml(g.pp || AVATAR_DEFAUT)}" alt="Groupe" style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--rose-vif); margin-right: 10px; object-fit: cover;">
+                                <strong style="color: var(--rose-vif);">${escapeHtml(g.name)}</strong>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <span class="contact-badge">0</span>
+                                <button type="button" class="quick-open-btn" onclick="openChat('${escapeHtml(g.id)}', true)">Ouvrir</button>
+                            </div>
+                        `;
+                        list.appendChild(row);
+                    }
+                });
+            });
+        }
+
+        window.ouvrirProfilGroupe = async function (gid) {
+            currentGroupId = gid;
+            const snap = await get(ref(db, "groups/" + gid));
+            if (!snap.exists()) return;
+            const g = snap.val();
+            document.getElementById("edit-group-name").value = g.name || "";
+            document.getElementById("group-pp-preview").src = g.pp || AVATAR_DEFAUT;
+            document.getElementById("group-profile-popup").style.display = "block";
+        };
+
+        window.previewGroupPic = async function () {
+            const input = document.getElementById("group-pp-input");
+            if (input.files && input.files[0]) {
+                document.getElementById("group-pp-preview").src = await lireFichierEnDataUrl(input.files[0]);
+            }
+        };
+
+        window.sauvegarderProfilGroupe = async function () {
+            const newName = document.getElementById("edit-group-name").value.trim();
+            const newPp = document.getElementById("group-pp-preview").src;
+            if (!newName) return;
+            await update(ref(db, "groups/" + currentGroupId), { name: newName, pp: newPp });
+            document.getElementById("group-profile-popup").style.display = "none";
+        };
+
+        window.supprimerGroupe = async function () {
+            if (!confirm("Supprimer ce groupe ?")) return;
+            await remove(ref(db, "groups/" + currentGroupId));
+            await remove(ref(db, "group_messages/" + currentGroupId));
+            document.getElementById("group-profile-popup").style.display = "none";
+        };
+
+        // =========================================================================
+        // NOTIFICATIONS NON LUES
+        // =========================================================================
+        function ecouterNotifications() {
+            const mainBadge = document.getElementById("inbox-notif");
+            onValue(ref(db), (snap) => {
+                let totalUnread = 0;
+                const dms = snap.child("direct_messages").val() || {};
+                const groups = snap.child("groups").val() || {};
+                const groupMsgs = snap.child("group_messages").val() || {};
+                const countsByKey = {};
+
+                Object.keys(dms).forEach((chatId) => {
+                    if (chatId.includes(encodeURIComponent(sessionUser))) {
+                        const lastRead = Number(localStorage.getItem(`last_read_${chatId}_${sessionUser}`) || 0);
+                        let unread = 0;
+                        Object.values(dms[chatId] || {}).forEach((m) => {
+                            if ((m.timestamp || 0) > lastRead && m.sender !== sessionUser) {
+                                unread++;
+                            }
+                        });
+                        countsByKey[chatId] = unread;
+                        totalUnread += unread;
+                    }
+                });
+
+                Object.keys(groups).forEach((gid) => {
+                    const g = groups[gid];
+                    if (g && Array.isArray(g.members) && g.members.includes(sessionUser)) {
+                        const lastRead = Number(localStorage.getItem(`last_read_${gid}_${sessionUser}`) || 0);
+                        let unread = 0;
+                        Object.values(groupMsgs[gid] || {}).forEach((m) => {
+                            if ((m.timestamp || 0) > lastRead && m.sender !== sessionUser) {
+                                unread++;
+                            }
+                        });
+                        countsByKey[gid] = unread;
+                        totalUnread += unread;
+                    }
+                });
+
+                const inboxActive = document.getElementById("page-messages").classList.contains("active");
+                if (totalUnread > 0 && !inboxActive) {
+                    mainBadge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+                    mainBadge.style.display = "block";
+                } else {
+                    mainBadge.style.display = "none";
+                }
+
+                document.querySelectorAll(".user-row-msg").forEach((row) => {
+                    const targetName = row.getAttribute("data-user");
+                    const chatId = getDmChatId(sessionUser, targetName);
+                    const c = countsByKey[chatId] || 0;
+                    const badge = row.querySelector(".contact-badge");
+                    if (c > 0) {
+                        badge.textContent = String(c);
+                        badge.style.display = "inline-flex";
+                    } else {
+                        badge.style.display = "none";
+                    }
+                });
+
+                document.querySelectorAll(".group-row-msg").forEach((row) => {
+                    const gid = row.getAttribute("data-id");
+                    const c = countsByKey[gid] || 0;
+                    const badge = row.querySelector(".contact-badge");
+                    if (c > 0) {
+                        badge.textContent = String(c);
+                        badge.style.display = "inline-flex";
+                    } else {
+                        badge.style.display = "none";
+                    }
+                });
+            });
+        }
+
+        // =========================================================================
+        // ONGLET 4 : PROFIL (MOI OU AUTRE UTILISATEUR) + STICKERS + ADMIN
+        // =========================================================================
+        window.voirProfil = function (username) {
+            chargerProfil(username);
+            showPage("page-profil", true);
+        };
+
+        function chargerProfil(username) {
+            profilAfficheUser = username;
+            const isOwnProfile = username === sessionUser;
+
+            document.getElementById("profil-name").textContent = "@" + username;
+            document.getElementById("edit-bio-btn").style.display = isOwnProfile ? "inline-block" : "none";
+            document.getElementById("bio-sticker-btn").style.display = isOwnProfile ? "inline-flex" : "none";
+            document.getElementById("bio-star-btn").style.display = isOwnProfile ? "inline-flex" : "none";
+            document.getElementById("clear-deco-btn").style.display = isOwnProfile ? "inline-flex" : "none";
+            document.getElementById("logout-btn").style.display = isOwnProfile ? "inline-block" : "none";
+
+            document.getElementById("edit-pfp-btn").style.display = isOwnProfile ? "inline-block" : "none";
+            document.getElementById("edit-banner-btn").style.display = isOwnProfile ? "inline-block" : "none";
+
+            const bannerBox = document.getElementById("banner-box");
+            bannerBox.style.cursor = "default";
+            bannerBox.onclick = null;
+
+            if (unsubProfilUser) unsubProfilUser();
+            unsubProfilUser = onValue(ref(db, "users/" + encodeURIComponent(username)), (snap) => {
+                const data = snap.val();
+                if (!data) return;
+
+                document.getElementById("profil-banner-img").src = data.banner || BANNIERE_DEFAUT;
+                document.getElementById("profil-pic-big").src = data.pp || AVATAR_DEFAUT;
+
+                let bioHtml = escapeHtml(data.bio || "Ajoute une biographie...");
+                if (data.bioMedia && estUrlImageOuGifValide(data.bioMedia)) {
+                    bioHtml += `<img src="${escapeHtml(data.bioMedia.trim())}" alt="Bio média" class="bio-inline-media">`;
+                }
+                document.getElementById("profil-bio").innerHTML = bioHtml;
+
+                const certIcon = document.getElementById("cert-icon");
+                certIcon.style.color = data.isAdmin ? "#ffb700" : "#1da1f2";
+
+                // Stickers déplaçables uniquement sur le profil de l'utilisateur
+                profilStickersCourants = Array.isArray(data.profileStickers) ? data.profileStickers : [];
+                renderStickersProfil(profilStickersCourants, isOwnProfile);
+                calculerStatsProfil(username);
+            });
+
+            renderProfilFeed(username);
+        }
+
+       function renderStickersProfil(stickers, editable) {
+            const layer = document.getElementById("profile-stickers-layer");
+            layer.innerHTML = "";
+
+            stickers.forEach((st, idx) => {
+                if (!st || !estUrlImageOuGifValide(st.url)) return;
+
+                const x = typeof st.x === "number" ? st.x : 40 + idx * 24;
+                const y = typeof st.y === "number" ? st.y : 140 + idx * 24;
+                const scale = typeof st.scale === "number" ? st.scale : 1;
+                const rotate = typeof st.rotate === "number" ? st.rotate : 0;
+
+                const wrapper = document.createElement("div");
+                wrapper.className = "profile-sticker-wrapper";
+                wrapper.style.left = x + "px";
+                wrapper.style.top = y + "px";
+                wrapper.style.transform = `rotate(${rotate}deg) scale(${scale})`;
+                wrapper.style.cursor = editable ? "grab" : "default";
+
+                const img = document.createElement("img");
+                img.src = st.url.trim();
+                img.alt = "Sticker";
+                img.className = "profile-draggable-sticker";
+
+                wrapper.appendChild(img);
+
+                if (editable) {
+                    const resizeBtn = document.createElement("div");
+                    resizeBtn.className = "sticker-handle sticker-resize-handle";
+                    resizeBtn.title = "Agrandir ou rétrécir";
+                    resizeBtn.textContent = "⤢";
+
+                    const rotateBtn = document.createElement("div");
+                    rotateBtn.className = "sticker-handle sticker-rotate-handle";
+                    rotateBtn.title = "Pivoter";
+                    rotateBtn.textContent = "↻";
+
+                    wrapper.appendChild(resizeBtn);
+                    wrapper.appendChild(rotateBtn);
+
+                    wrapper.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        document.querySelectorAll(".profile-sticker-wrapper").forEach((el) => {
+                            el.classList.remove("selected");
+                        });
+                        wrapper.classList.add("selected");
+                    });
+
+                    let mode = null;
+                    let startX = 0;
+                    let startY = 0;
+                    let startScale = scale;
+                    let startRotate = rotate;
+                    let startLeft = x;
+                    let startTop = y;
+
+                    const onPointerDown = (e, actionMode, pointerTarget) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        document.querySelectorAll(".profile-sticker-wrapper").forEach((el) => {
+                            el.classList.remove("selected");
+                        });
+                        wrapper.classList.add("selected");
+
+                        mode = actionMode;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        startScale = profilStickersCourants[idx]?.scale ?? 1;
+                        startRotate = profilStickersCourants[idx]?.rotate ?? 0;
+                        startLeft = wrapper.offsetLeft;
+                        startTop = wrapper.offsetTop;
+                        pointerTarget.setPointerCapture(e.pointerId);
+                    };
+
+                    wrapper.addEventListener("pointerdown", (e) => {
+                        if (e.target === resizeBtn || e.target === rotateBtn) return;
+                        onPointerDown(e, "move", wrapper);
+                    });
+
+                    resizeBtn.addEventListener("pointerdown", (e) => {
+                        onPointerDown(e, "resize", resizeBtn);
+                    });
+
+                    rotateBtn.addEventListener("pointerdown", (e) => {
+                        onPointerDown(e, "rotate", rotateBtn);
+                    });
+
+                    const onPointerMove = (e) => {
+                        if (!mode || !profilStickersCourants[idx]) return;
+
+                        if (mode === "move") {
+                            const maxX = Math.max(0, window.innerWidth - wrapper.offsetWidth);
+                            const maxY = Math.max(0, window.innerHeight - wrapper.offsetHeight);
+                            const nextX = Math.min(maxX, Math.max(0, startLeft + (e.clientX - startX)));
+                            const nextY = Math.min(maxY, Math.max(0, startTop + (e.clientY - startY)));
+                            wrapper.style.left = nextX + "px";
+                            wrapper.style.top = nextY + "px";
+                            profilStickersCourants[idx].x = nextX;
+                            profilStickersCourants[idx].y = nextY;
+                        } else if (mode === "resize") {
+                            const delta = (e.clientX - startX + (e.clientY - startY)) / 120;
+                            const nextScale = Math.min(3, Math.max(0.4, Number((startScale + delta).toFixed(2))));
+                            profilStickersCourants[idx].scale = nextScale;
+                            wrapper.style.transform = `rotate(${profilStickersCourants[idx].rotate ?? 0}deg) scale(${nextScale})`;
+                        } else if (mode === "rotate") {
+                            const rect = wrapper.getBoundingClientRect();
+                            const cx = rect.left + rect.width / 2;
+                            const cy = rect.top + rect.height / 2;
+                            const angleStart = Math.atan2(startY - cy, startX - cx);
+                            const angleNow = Math.atan2(e.clientY - cy, e.clientX - cx);
+                            const degDelta = ((angleNow - angleStart) * 180) / Math.PI;
+                            const nextRotate = Math.round(startRotate + degDelta);
+                            profilStickersCourants[idx].rotate = nextRotate;
+                            wrapper.style.transform = `rotate(${nextRotate}deg) scale(${profilStickersCourants[idx].scale ?? 1})`;
+                        }
+                    };
+
+                    const onPointerUp = async () => {
+                        if (!mode) return;
+                        mode = null;
+                        await set(
+                            ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`),
+                            profilStickersCourants
+                        );
+                    };
+
+                    wrapper.addEventListener("pointermove", onPointerMove);
+                    wrapper.addEventListener("pointerup", onPointerUp);
+                    resizeBtn.addEventListener("pointermove", onPointerMove);
+                    resizeBtn.addEventListener("pointerup", onPointerUp);
+                    rotateBtn.addEventListener("pointermove", onPointerMove);
+                    rotateBtn.addEventListener("pointerup", onPointerUp);
+                }
+
+                layer.appendChild(wrapper);
+            });
+        }
+        function renderProfilFeed(username) {
+            const pFeed = document.getElementById("profil-feed");
+            pFeed.innerHTML = "";
+            allPostsCache
+                .filter((p) => p.user === username)
+                .forEach((p) => renderPostCard(p, pFeed));
+        }
+
+        function calculerStatsProfil(username) {
+            const userPosts = allPostsCache.filter((p) => p.user === username);
+            let totalLikes = 0;
+            userPosts.forEach((p) => {
+                totalLikes += p.likedBy ? Object.keys(p.likedBy).length : (p.likes || 0);
+            });
+            document.getElementById("count-post").textContent = String(userPosts.length);
+            document.getElementById("total-likes").textContent = String(totalLikes);
+
+            onValue(ref(db, `follows/${encodeURIComponent(username)}`), (snap) => {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+                document.getElementById("count-followers").textContent = String(count);
+            }, { onlyOnce: true });
+        }
+
+        window.clicPhotoProfil = function () {
+            if (profilAfficheUser === sessionUser) {
+                document.getElementById("changePfpInput").click();
+            }
+        };
+
+        window.changePfpAfterLogin = async function () {
+            const input = document.getElementById("changePfpInput");
+            if (!input.files || !input.files[0]) return;
+            const newPp = await lireFichierEnDataUrl(input.files[0]);
+            sessionPp = newPp;
+            document.getElementById("profil-pic-big").src = newPp;
+            document.getElementById("nav-mini-pp").innerHTML =
+                `<img src="${escapeHtml(newPp)}" alt="Moi" style="width: 100%; height: 100%; object-fit: cover;">`;
+            await update(ref(db, "users/" + encodeURIComponent(sessionUser)), { pp: newPp });
+            input.value = "";
+        };
+
+        window.changeBanner = async function () {
+            const input = document.getElementById("bannerInput");
+            if (!input.files || !input.files[0]) return;
+            const newBanner = await lireFichierEnDataUrl(input.files[0]);
+            document.getElementById("profil-banner-img").src = newBanner;
+            await update(ref(db, "users/" + encodeURIComponent(sessionUser)), { banner: newBanner });
+            input.value = "";
+        };
+
+        window.modifierBio = async function () {
+            if (profilAfficheUser !== sessionUser) return;
+            const snap = await get(ref(db, "users/" + encodeURIComponent(sessionUser) + "/bio"));
+            const actuelle = snap.val() || "";
+            const nouvelle = prompt("Nouvelle biographie :", actuelle);
+            if (nouvelle !== null) {
+                await set(ref(db, "users/" + encodeURIComponent(sessionUser) + "/bio"), nouvelle.trim() || "Ajoute une biographie...");
+            }
+        };
+
+        // 🏷️ : Sticker (image ou GIF) déplaçable sur le profil
+        window.ajouterStickerProfil = async function () {
+            if (profilAfficheUser !== sessionUser) return;
+            const lien = prompt("Entre le lien (URL) de l'image ou du GIF pour placer un sticker sur ton profil :");
+            if (lien === null) return;
+            const propre = lien.trim();
+            if (!estUrlImageOuGifValide(propre)) {
+                alert("Lien d'image ou de GIF invalide.");
+                return;
+            }
+            const nextStickers = [
+              ...profilStickersCourants,
+              { url: propre, x: 60, y: 160, scale: 1, rotate: 0 }
+          ];
+            await set(ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`), nextStickers);
+        };
+
+        // 🌟 : Image ou GIF fixe attaché à la biographie
+        window.ajouterMediaBio = async function () {
+            if (profilAfficheUser !== sessionUser) return;
+            const snap = await get(ref(db, `users/${encodeURIComponent(sessionUser)}/bioMedia`));
+            const actuelle = snap.val() || "";
+            const lien = prompt("Entre le lien (URL) d'une image ou d'un GIF fixe pour ta biographie (vide pour retirer) :", actuelle);
+            if (lien === null) return;
+            const propre = lien.trim();
+            if (propre && !estUrlImageOuGifValide(propre)) {
+                alert("Lien d'image ou de GIF invalide.");
+                return;
+            }
+            await set(ref(db, `users/${encodeURIComponent(sessionUser)}/bioMedia`), propre);
+        };
+
+        // 🗑️ : Effacer tous les stickers placés sur le profil
+        window.toutSupprimerStickersProfil = async function () {
+            if (profilAfficheUser !== sessionUser) return;
+            if (!confirm("Effacer tous les stickers placés sur ton profil ?")) return;
+            await set(ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`), []);
+            document.getElementById("profile-stickers-layer").innerHTML = "";
+        };
+
+        // Certification / Droits Admin via l'icône ✔ à côté du pseudo
+        window.demanderCertification = async function () {
+            const mdp = prompt("Entre le mot de passe admin :");
+            if (mdp === null) return;
+            if (mdp === MOT_DE_PASSE_ADMIN) {
+                isAdmin = true;
+                await update(ref(db, "users/" + encodeURIComponent(sessionUser)), { isAdmin: true });
+                appliquerEtatAdminUI();
+                ecouterUtilisateurs();
+                alert("Droits administrateur activés.");
+            } else {
+                alert("Mot de passe admin incorrect.");
+            }
+        };
+
+        function appliquerEtatAdminUI() {
+            const certIcon = document.getElementById("cert-icon");
+            const adminBgBtn = document.getElementById("admin-bg-btn");
+            if (isAdmin) {
+                certIcon.style.color = "#ffb700";
+                certIcon.title = "Administrateur actif";
+                adminBgBtn.style.display = "inline-flex";
+            } else {
+                certIcon.style.color = "#1da1f2";
+                certIcon.title = "Certification / Admin";
+                adminBgBtn.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

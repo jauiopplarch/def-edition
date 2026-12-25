@@ -652,6 +652,59 @@
 
         .profile-draggable-sticker:active {
             cursor: grabbing;
+        } .profile-sticker-wrapper {
+            position: fixed;
+            z-index: 1500;
+            user-select: none;
+            touch-action: none;
+            transform-origin: center center;
+        }
+
+        .profile-sticker-wrapper .profile-draggable-sticker {
+            position: static;
+            width: 64px;
+            height: 64px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .profile-sticker-wrapper.selected {
+            outline: 2px dashed var(--rose-vif);
+            border-radius: 8px;
+        }
+
+        .sticker-handle {
+            display: none;
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--rose-vif);
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .profile-sticker-wrapper.selected .sticker-handle {
+            display: flex;
+        }
+
+        .sticker-resize-handle {
+            right: -10px;
+            bottom: -10px;
+            cursor: nwse-resize;
+        }
+
+        .sticker-rotate-handle {
+            top: -26px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: grab;
         }
 
         /* Sticker/image/GIF fixe intégré dans la bio */
@@ -903,6 +956,8 @@
 
             <div class="profile-tools">
                 <button type="button" id="edit-bio-btn" class="btn-bio" onclick="modifierBio()">MODIFIER BIO</button>
+                <button type="button" id="edit-pfp-btn" class="btn-bio" onclick="document.getElementById('changePfpInput').click()">MODIFIER PROFIL</button>
+                <button type="button" id="edit-banner-btn" class="btn-bio" onclick="document.getElementById('bannerInput').click()">MODIFIER BANNIÈRE</button>
                 <button type="button" id="bio-sticker-btn" class="btn-tool-circle" title="Sticker déplaçable sur mon profil (image ou GIF)" onclick="ajouterStickerProfil()">🏷️</button>
                 <button type="button" id="bio-star-btn" class="btn-tool-circle" title="Ajouter une image ou un GIF fixe dans ma bio" onclick="ajouterMediaBio()">🌟</button>
                 <button type="button" id="clear-deco-btn" class="btn-tool-circle" style="background: #ff3b5c; color: #ffffff; border: none;" title="Effacer tous les stickers placés sur le profil" onclick="toutSupprimerStickersProfil()">🗑️</button>
@@ -959,7 +1014,7 @@
         const FIREBASE_CONFIG_A_REMPLIR = {
             apiKey: "AIzaSyDXIFr1peKcdmgWJuzY0ltWhLzXFH3PAjg",
             authDomain: "jaydefinitive-edition.firebaseapp.com",
-            databaseURL: "[https://jaydefinitive-edition-default-rtdb.firebaseio.com](https://jaydefinitive-edition-default-rtdb.firebaseio.com)",
+            databaseURL: "https://jaydefinitive-edition-default-rtdb.firebaseio.com",
             projectId: "jaydefinitive-edition",
             storageBucket: "jaydefinitive-edition.firebasestorage.app",
             messagingSenderId: "523534943652",
@@ -2010,11 +2065,12 @@
             document.getElementById("clear-deco-btn").style.display = isOwnProfile ? "inline-flex" : "none";
             document.getElementById("logout-btn").style.display = isOwnProfile ? "inline-block" : "none";
 
+            document.getElementById("edit-pfp-btn").style.display = isOwnProfile ? "inline-block" : "none";
+            document.getElementById("edit-banner-btn").style.display = isOwnProfile ? "inline-block" : "none";
+
             const bannerBox = document.getElementById("banner-box");
-            bannerBox.style.cursor = isOwnProfile ? "pointer" : "default";
-            bannerBox.onclick = isOwnProfile
-                ? () => document.getElementById("bannerInput").click()
-                : null;
+            bannerBox.style.cursor = "default";
+            bannerBox.onclick = null;
 
             if (unsubProfilUser) unsubProfilUser();
             unsubProfilUser = onValue(ref(db, "users/" + encodeURIComponent(username)), (snap) => {
@@ -2042,61 +2098,143 @@
             renderProfilFeed(username);
         }
 
-        function renderStickersProfil(stickers, editable) {
+       function renderStickersProfil(stickers, editable) {
             const layer = document.getElementById("profile-stickers-layer");
             layer.innerHTML = "";
 
             stickers.forEach((st, idx) => {
                 if (!st || !estUrlImageOuGifValide(st.url)) return;
+
+                const x = typeof st.x === "number" ? st.x : 40 + idx * 24;
+                const y = typeof st.y === "number" ? st.y : 140 + idx * 24;
+                const scale = typeof st.scale === "number" ? st.scale : 1;
+                const rotate = typeof st.rotate === "number" ? st.rotate : 0;
+
+                const wrapper = document.createElement("div");
+                wrapper.className = "profile-sticker-wrapper";
+                wrapper.style.left = x + "px";
+                wrapper.style.top = y + "px";
+                wrapper.style.transform = `rotate(${rotate}deg) scale(${scale})`;
+                wrapper.style.cursor = editable ? "grab" : "default";
+
                 const img = document.createElement("img");
                 img.src = st.url.trim();
                 img.alt = "Sticker";
                 img.className = "profile-draggable-sticker";
-                img.style.left = (typeof st.x === "number" ? st.x : 40 + idx * 24) + "px";
-                img.style.top = (typeof st.y === "number" ? st.y : 140 + idx * 24) + "px";
-                img.style.cursor = editable ? "grab" : "default";
+
+                wrapper.appendChild(img);
 
                 if (editable) {
-                    img.addEventListener("pointerdown", (e) => {
+                    const resizeBtn = document.createElement("div");
+                    resizeBtn.className = "sticker-handle sticker-resize-handle";
+                    resizeBtn.title = "Agrandir ou rétrécir";
+                    resizeBtn.textContent = "⤢";
+
+                    const rotateBtn = document.createElement("div");
+                    rotateBtn.className = "sticker-handle sticker-rotate-handle";
+                    rotateBtn.title = "Pivoter";
+                    rotateBtn.textContent = "↻";
+
+                    wrapper.appendChild(resizeBtn);
+                    wrapper.appendChild(rotateBtn);
+
+                    wrapper.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        document.querySelectorAll(".profile-sticker-wrapper").forEach((el) => {
+                            el.classList.remove("selected");
+                        });
+                        wrapper.classList.add("selected");
+                    });
+
+                    let mode = null;
+                    let startX = 0;
+                    let startY = 0;
+                    let startScale = scale;
+                    let startRotate = rotate;
+                    let startLeft = x;
+                    let startTop = y;
+
+                    const onPointerDown = (e, actionMode, pointerTarget) => {
                         e.preventDefault();
-                        dragState = {
-                            index: idx,
-                            element: img,
-                            offsetX: e.clientX - img.offsetLeft,
-                            offsetY: e.clientY - img.offsetTop
-                        };
-                        img.setPointerCapture(e.pointerId);
+                        e.stopPropagation();
+                        document.querySelectorAll(".profile-sticker-wrapper").forEach((el) => {
+                            el.classList.remove("selected");
+                        });
+                        wrapper.classList.add("selected");
+
+                        mode = actionMode;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        startScale = profilStickersCourants[idx]?.scale ?? 1;
+                        startRotate = profilStickersCourants[idx]?.rotate ?? 0;
+                        startLeft = wrapper.offsetLeft;
+                        startTop = wrapper.offsetTop;
+                        pointerTarget.setPointerCapture(e.pointerId);
+                    };
+
+                    wrapper.addEventListener("pointerdown", (e) => {
+                        if (e.target === resizeBtn || e.target === rotateBtn) return;
+                        onPointerDown(e, "move", wrapper);
                     });
 
-                    img.addEventListener("pointermove", (e) => {
-                        if (!dragState || dragState.element !== img) return;
-                        const maxX = Math.max(0, window.innerWidth - img.offsetWidth);
-                        const maxY = Math.max(0, window.innerHeight - img.offsetHeight);
-                        const nextX = Math.min(maxX, Math.max(0, e.clientX - dragState.offsetX));
-                        const nextY = Math.min(maxY, Math.max(0, e.clientY - dragState.offsetY));
-                        img.style.left = nextX + "px";
-                        img.style.top = nextY + "px";
+                    resizeBtn.addEventListener("pointerdown", (e) => {
+                        onPointerDown(e, "resize", resizeBtn);
                     });
 
-                    img.addEventListener("pointerup", async () => {
-                        if (!dragState || dragState.element !== img) return;
-                        const i = dragState.index;
-                        dragState = null;
-                        if (profilStickersCourants[i]) {
-                            profilStickersCourants[i].x = img.offsetLeft;
-                            profilStickersCourants[i].y = img.offsetTop;
-                            await set(
-                                ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`),
-                                profilStickersCourants
-                            );
+                    rotateBtn.addEventListener("pointerdown", (e) => {
+                        onPointerDown(e, "rotate", rotateBtn);
+                    });
+
+                    const onPointerMove = (e) => {
+                        if (!mode || !profilStickersCourants[idx]) return;
+
+                        if (mode === "move") {
+                            const maxX = Math.max(0, window.innerWidth - wrapper.offsetWidth);
+                            const maxY = Math.max(0, window.innerHeight - wrapper.offsetHeight);
+                            const nextX = Math.min(maxX, Math.max(0, startLeft + (e.clientX - startX)));
+                            const nextY = Math.min(maxY, Math.max(0, startTop + (e.clientY - startY)));
+                            wrapper.style.left = nextX + "px";
+                            wrapper.style.top = nextY + "px";
+                            profilStickersCourants[idx].x = nextX;
+                            profilStickersCourants[idx].y = nextY;
+                        } else if (mode === "resize") {
+                            const delta = (e.clientX - startX + (e.clientY - startY)) / 120;
+                            const nextScale = Math.min(3, Math.max(0.4, Number((startScale + delta).toFixed(2))));
+                            profilStickersCourants[idx].scale = nextScale;
+                            wrapper.style.transform = `rotate(${profilStickersCourants[idx].rotate ?? 0}deg) scale(${nextScale})`;
+                        } else if (mode === "rotate") {
+                            const rect = wrapper.getBoundingClientRect();
+                            const cx = rect.left + rect.width / 2;
+                            const cy = rect.top + rect.height / 2;
+                            const angleStart = Math.atan2(startY - cy, startX - cx);
+                            const angleNow = Math.atan2(e.clientY - cy, e.clientX - cx);
+                            const degDelta = ((angleNow - angleStart) * 180) / Math.PI;
+                            const nextRotate = Math.round(startRotate + degDelta);
+                            profilStickersCourants[idx].rotate = nextRotate;
+                            wrapper.style.transform = `rotate(${nextRotate}deg) scale(${profilStickersCourants[idx].scale ?? 1})`;
                         }
-                    });
+                    };
+
+                    const onPointerUp = async () => {
+                        if (!mode) return;
+                        mode = null;
+                        await set(
+                            ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`),
+                            profilStickersCourants
+                        );
+                    };
+
+                    wrapper.addEventListener("pointermove", onPointerMove);
+                    wrapper.addEventListener("pointerup", onPointerUp);
+                    resizeBtn.addEventListener("pointermove", onPointerMove);
+                    resizeBtn.addEventListener("pointerup", onPointerUp);
+                    rotateBtn.addEventListener("pointermove", onPointerMove);
+                    rotateBtn.addEventListener("pointerup", onPointerUp);
                 }
 
-                layer.appendChild(img);
+                layer.appendChild(wrapper);
             });
         }
-
         function renderProfilFeed(username) {
             const pFeed = document.getElementById("profil-feed");
             pFeed.innerHTML = "";
@@ -2168,9 +2306,9 @@
                 return;
             }
             const nextStickers = [
-                ...profilStickersCourants,
-                { url: propre, x: 60, y: 160 }
-            ];
+              ...profilStickersCourants,
+              { url: propre, x: 60, y: 160, scale: 1, rotate: 0 }
+          ];
             await set(ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`), nextStickers);
         };
 

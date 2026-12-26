@@ -13,7 +13,16 @@
 
     <style>
         :root {
-            --rose-vif: #ff1493;
+      --rose-vif: #9e1350;
+     --rose-metallique-bg: linear-gradient(
+         145deg,
+         #470622 0%,
+         #8f0f47 26%,
+         #df3c86 50%,
+         #9e1350 75%,
+         #3d041d 100%
+           );
+            --rose-metallique-ombre: 0 4px 12px rgba(61, 4, 29, 0.45), inset 0 1px 1px rgba(255, 220, 236, 0.55);
             --rose-doux: #ffdae9;
             --rose-clair: #fff5f8;
             --rose-carte: rgba(255, 255, 255, 0.9);
@@ -77,6 +86,7 @@
             margin: 10px 0;
             text-align: center;
             position: relative;
+            overflow: hidden;
         }
 
         #page-connexion .login-box {
@@ -616,6 +626,8 @@
             height: 100%;
             object-fit: cover;
             display: block;
+            border-radius: 22px 22px 0 0;
+            overflow: hidden;
         }
 
         .pfp-container {
@@ -625,7 +637,7 @@
             transform: translateX(-50%);
             width: 96px;
             height: 96px;
-            z-index: 5;
+            z-index: 10;
         }
 
         #profil-pic-big {
@@ -843,6 +855,65 @@
 #profile-stickers-layer .profile-sticker-wrapper {
     pointer-events: auto;
 }
+#page-accueil button[onclick="creerPost()"],
+.btn-bio,
+.msg-btn,
+.quick-open-btn,
+.follow-btn,
+.comment-input-area button.btn-ok,
+#group-popup button[onclick="validerGroupe()"],
+#group-profile-popup button[onclick="sauvegarderProfilGroupe()"] {
+    background: var(--rose-metallique-bg) !important;
+    box-shadow: var(--rose-metallique-ombre);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 210, 230, 0.35);
+}
+
+.btn-tool-circle,
+button[onclick="document.getElementById('postAudio').click()"] {
+    background: var(--rose-metallique-bg) !important;
+    box-shadow: var(--rose-metallique-ombre);
+    color: #ffffff !important;
+    border-color: #5c0a2e !important;
+}
+/* Bordures futuristes métalliques sur 2 côtés + thème dynamique */
+.card,
+.post,
+#group-popup,
+#group-profile-popup,
+#chat-window {
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-top: 4px solid var(--theme-accent, var(--rose-vif));
+    border-left: 4px solid var(--theme-metal-light, #ff8ec2);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.14),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.45),
+        inset -2px -2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.navbar {
+    border-top: 4px solid var(--theme-accent, var(--rose-vif));
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+}
+
+#page-accueil button[onclick="creerPost()"],
+.btn-bio,
+.msg-btn,
+.quick-open-btn,
+.follow-btn,
+.comment-input-area button.btn-ok,
+#group-popup button[onclick="validerGroupe()"],
+#group-profile-popup button[onclick="sauvegarderProfilGroupe()"],
+.btn-tool-circle,
+button[onclick="document.getElementById('postAudio').click()"] {
+    background: var(--rose-metallique-bg) !important;
+    box-shadow: var(--rose-metallique-ombre);
+    color: #ffffff !important;
+    border-top: 2px solid var(--theme-metal-light, #ff8ec2) !important;
+    border-left: 2px solid var(--theme-metal-light, #ff8ec2) !important;
+    border-right: 1px solid var(--theme-metal-dark, #3d041d) !important;
+    border-bottom: 2px solid var(--theme-metal-dark, #3d041d) !important;
+}
     </style>
 </head>
 <body>
@@ -978,6 +1049,7 @@
                 <button type="button" id="bio-sticker-btn" class="btn-tool-circle" title="Sticker déplaçable sur mon profil (image ou GIF)" onclick="ajouterStickerProfil()">🏷️</button>
                 <button type="button" id="bio-star-btn" class="btn-tool-circle" title="Ajouter une image ou un GIF fixe dans ma bio" onclick="ajouterMediaBio()">🌟</button>
                 <button type="button" id="clear-deco-btn" class="btn-tool-circle" style="background: #ff3b5c; color: #ffffff; border: none;" title="Effacer tous les stickers placés sur le profil" onclick="toutSupprimerStickersProfil()">🗑️</button>
+<button type="button" id="theme-color-btn" class="btn-tool-circle" title="Changer la couleur de mon thème" onclick="changerCouleurThemePerso()">🎨</button>
             </div>
 
             <div style="display: flex; justify-content: space-around; margin: 18px 0 12px 0; border-top: 1px solid rgba(0, 0, 0, 0.06); padding-top: 14px;">
@@ -1201,6 +1273,9 @@
                 `<img src="${escapeHtml(sessionPp)}" alt="Moi" style="width: 100%; height: 100%; object-fit: cover;">`;
 
             appliquerEtatAdminUI();
+const cleTheme = `jaygram_theme_${encodeURIComponent(sessionUser)}`;
+const themeSauve = localStorage.getItem(cleTheme);
+if (themeSauve) window.appliquerThemePerso(themeSauve);
             ecouterFondGlobalApp();
             ecouterPosts();
             ecouterUtilisateurs();
@@ -2352,6 +2427,99 @@
             await set(ref(db, `users/${encodeURIComponent(sessionUser)}/profileStickers`), []);
             document.getElementById("profile-stickers-layer").innerHTML = "";
         };
+function hexToRgb(hex) {
+    const clean = hex.replace("#", "").trim();
+    if (clean.length !== 6) return { r: 158, g: 19, b: 80 };
+    return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+    };
+}
+
+function shadeHex(hex, percent) {
+    const { r, g, b } = hexToRgb(hex);
+    const adjust = (val) => {
+        const next = percent >= 0
+            ? val + (255 - val) * percent
+            : val * (1 + percent);
+        return Math.max(0, Math.min(255, Math.round(next)));
+    };
+    const toHex = (n) => n.toString(16).padStart(2, "0");
+    return `#${toHex(adjust(r))}${toHex(adjust(g))}${toHex(adjust(b))}`;
+}
+
+window.appliquerThemePerso = function (hexColor) {
+    if (!hexColor || !/^#[0-9a-fA-F]{6}$/.test(hexColor.trim())) return;
+    const base = hexColor.trim();
+    const dark1 = shadeHex(base, -0.55);
+    const dark2 = shadeHex(base, -0.65);
+    const mid = shadeHex(base, -0.15);
+    const light = shadeHex(base, 0.45);
+    const soft = shadeHex(base, 0.78);
+    const { r, g, b } = hexToRgb(base);
+
+    const root = document.documentElement;
+    root.style.setProperty("--rose-vif", base);
+    root.style.setProperty("--theme-accent", base);
+    root.style.setProperty("--theme-metal-light", light);
+    root.style.setProperty("--theme-metal-dark", dark2);
+    root.style.setProperty("--rose-doux", soft);
+    root.style.setProperty("--bordure-rose", `rgba(${r}, ${g}, ${b}, 0.35)`);
+    root.style.setProperty(
+        "--rose-metallique-bg",
+        `linear-gradient(145deg, ${dark1} 0%, ${mid} 26%, ${light} 50%, ${base} 75%, ${dark2} 100%)`
+    );
+    root.style.setProperty(
+        "--rose-metallique-ombre",
+        `0 4px 12px rgba(${r}, ${g}, ${b}, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.55)`
+    );
+};
+
+window.changerCouleurThemePerso = function () {
+    if (profilAfficheUser !== sessionUser || !sessionUser) return;
+    const cleLocale = `jaygram_theme_${encodeURIComponent(sessionUser)}`;
+    const actuelle = localStorage.getItem(cleLocale) || "#9e1350";
+
+    let modal = document.getElementById("theme-picker-modal");
+    if (modal) modal.remove();
+
+    modal = document.createElement("div");
+    modal.id = "theme-picker-modal";
+    modal.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#ffffff;border:2px solid var(--rose-vif);border-radius:22px;padding:18px;z-index:4000;width:88%;max-width:300px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.3);";
+
+    const presets = ["#9e1350", "#16a34a", "#2563eb", "#9333ea", "#ea580c", "#e11d48"];
+
+    modal.innerHTML = `<h3 style="margin:0 0 10px 0;color:var(--rose-vif);font-size:16px;">COULEUR DU THÈME</h3><input type="color" id="theme-color-input" value="${actuelle}" style="width:72px;height:44px;border:none;background:none;cursor:pointer;"><div id="theme-presets" style="display:flex;justify-content:center;gap:8px;margin:12px 0;"></div><button type="button" id="theme-close-btn" style="margin-top:8px;background:var(--rose-vif);color:#fff;border:none;border-radius:14px;padding:8px 18px;font-weight:700;cursor:pointer;">FERMER</button>`;
+
+    document.body.appendChild(modal);
+
+    const presetsBox = modal.querySelector("#theme-presets");
+    const colorInput = modal.querySelector("#theme-color-input");
+
+    function sauvegarderCouleur(choisie) {
+        localStorage.setItem(cleLocale, choisie);
+        window.appliquerThemePerso(choisie);
+        try {
+            update(ref(db, "users/" + encodeURIComponent(sessionUser)), { themeColor: choisie }).catch(() => {});
+        } catch (_) {}
+    }
+
+    presets.forEach((hex) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.style.cssText = `width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;background:${hex};cursor:pointer;`;
+        dot.onclick = () => {
+            colorInput.value = hex;
+            sauvegarderCouleur(hex);
+        };
+        presetsBox.appendChild(dot);
+    });
+
+    colorInput.addEventListener("input", () => sauvegarderCouleur(colorInput.value));
+    colorInput.addEventListener("change", () => sauvegarderCouleur(colorInput.value));
+    modal.querySelector("#theme-close-btn").onclick = () => modal.remove();
+};
 
         // Certification / Droits Admin via l'icône ✔ à côté du pseudo
         window.demanderCertification = async function () {
